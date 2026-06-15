@@ -1,0 +1,125 @@
+[browser] Uncaught Error: Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <SegmentViewNode type="page" pagePath="employee-r...">
+      <SegmentTrieNode>
+      <EmployeeRecordsPage>
+        <EmployeeRecordsView>
+          ...
+            <div className="lg:pr-72">
+              <header>
+              <main className="mx-auto w-...">
+                <Card className="grid gap-5">
+                  <section className="rounded-2x...">
+                    <div className="grid gap-3...">
+                      <div>
+                      <Field label="Ù…Ù† ØªØ§Ø...">
+                        <label className="grid gap-1...">
+                          <Input type="date" value="" onChange={function onChange}>
+                            <DateInput className={undefined} value="" onChange={function onChange}>
+                              <div ref={{current:null}} className="relative w...">
+                                <input>
+                                <button type="button" disabled={undefined} className="min-h-11 w..." ...>
+                                  <span
++                                   className="truncate text-teal-600"
+-                                   className="truncate"
+                                  >
+-                                   1 يونيو 2026
+                                  ...
+                      ...
+                    ...
+
+    at <unknown> (https://react.dev/link/hydration-mismatch)
+    at span (<anonymous>)
+    at DateInput (src/components/ui/Input.tsx:144:9)
+    at Input (src/components/ui/Input.tsx:221:12)
+    at EmployeeRecordsView (src/components/employees/EmployeeRecordsView.tsx:216:9)
+    at EmployeeRecordsPage (about://React/Server/C:%5CUsers%5CRAIQ%5CDocuments%5CCodex%5C2026-06-11%5Cimport-ui-button-input-textarea-select%5C.next%5Cdev%5Cserver%5Cchunks%5Cssr%5C%5Broot-of-the-server%5D__0qa9dra._.js?2:74:263)
+  142 |         onClick={toggleCalendar}
+  143 |       >
+> 144 |         <span className={cn("truncate", !selectedValue && "text-teal-600")}>{selectedValu...
+      |         ^
+  145 |         <svg className="size-4 shrink-0 text-teal-600" viewBox="0 0 24 24" fill="none" ar...
+  146 |           <path d="M7 3v4M17 3v4M4 9h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1...
+  147 |         </svg>
+[browser] Uncaught Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <RedirectBoundary>
+      <RedirectErrorBoundary router={{...}}>
+        <InnerLayoutRouter url="/employee-..." tree={[...]} params={{}} cacheNode={{rsc:{...}, ...}} segmentPath={[...]} ...>
+          <SegmentViewNode type="page" pagePath="employee-r...">
+            <SegmentTrieNode>
+            <EmployeeRecordsPage>
+              <EmployeeRecordsView>
+                <DashboardLayout>
+                  <div className="min-h-scre...">
+                    <aside suppressHydrationWarning={true} className="sidebar-sc...">
+                      <LinkComponent>
+                      <div>
+                      <nav className="grid gap-1">
+                        <details>
+                        <details>
+                        <details className="group pb-1" open={true}>
+                          <summary>
+                          <div className="mt-1 grid ...">
+                            <LinkComponent>
+                            <LinkComponent>
+                            <LinkComponent>
+                            <LinkComponent href="/operation..." className="flex min-h...">
+                              <a
+                                className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-xl px-3 text-sm fo..."
+                                ref={function}
+                                onClick={function onClick}
+                                onMouseEnter={function onMouseEnter}
+                                onTouchStart={function onTouchStart}
++                               href="/operational-plans"
+-                               href="/manual-attendance"
+                              >
+                                <SidebarDot>
+                                <span>
++                                 الخطط التشغيلية
+-                                 التحضير اليدوي
+                            ...
+                        ...
+                    ...
+          ...
+        ...
+
+    at <unknown> (https://react.dev/link/hydration-mismatch)
+    at span (<anonymous>)
+    at <unknown> (src/layouts/DashboardLayout.tsx:163:66)
+    at Array.map (<anonymous>)
+    at <unknown> (src/layouts/DashboardLayout.tsx:152:9)
+    at Array.map (<anonymous>)
+    at DashboardLayout (src/layouts/DashboardLayout.tsx:123:37)
+    at EmployeeRecordsView (src/components/employees/EmployeeRecordsView.tsx:202:131)
+    at EmployeeRecordsPage (src\app\employee-records\page.tsx:4:10)
+  161 | ...alStorage.setItem(employeeSessionDataKey, JSON.stringify(nextEmployee));
+  162 | ...
+> 163 | ...alStorage.removeItem(employeeSessionDataKey);
+      |                                               ^
+  164 | ...
+  165 | ...
+  166 | ...etEmployee(null));
+[browser] Uncaught TypeError: chunk.reason.enqueueModel is not a function

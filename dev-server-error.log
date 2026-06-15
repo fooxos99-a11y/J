@@ -1,0 +1,178 @@
+⚠ Fast Refresh had to perform a full reload when ./src/layouts/DashboardLayout.tsx changed. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+⨯ ./src/layouts/DashboardLayout.tsx:30:14
+the name `sidebarGroups` is defined multiple times
+  [90m28 |[0m };
+  [90m29 |[0m
+[31m[1m>[0m [90m30 |[0m [36mexport[0m [36mconst[0m sidebarGroups: [33mSidebarGroup[0m[] = [
+  [90m   |[0m              [31m[1m^^^^^^^^^^^^^[0m
+  [90m31 |[0m   {
+  [90m32 |[0m     key: [32m"data"[0m,
+  [90m33 |[0m     title: [32m"البيانات"[0m,
+
+Ecmascript file had an error
+
+Import traces:
+  Client Component Browser:
+    ./src/layouts/DashboardLayout.tsx [Client Component Browser]
+    ./src/components/statistics/StatisticsView.tsx [Client Component Browser]
+    ./src/components/statistics/StatisticsView.tsx [Server Component]
+    ./src/app/statistics/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/layouts/DashboardLayout.tsx [Client Component SSR]
+    ./src/components/statistics/StatisticsView.tsx [Client Component SSR]
+    ./src/components/statistics/StatisticsView.tsx [Server Component]
+    ./src/app/statistics/page.tsx [Server Component]
+
+
+⨯ ./src/layouts/DashboardLayout.tsx:30:14
+the name `sidebarGroups` is defined multiple times
+  [90m28 |[0m };
+  [90m29 |[0m
+[31m[1m>[0m [90m30 |[0m [36mexport[0m [36mconst[0m sidebarGroups: [33mSidebarGroup[0m[] = [
+  [90m   |[0m              [31m[1m^^^^^^^^^^^^^[0m
+  [90m31 |[0m   {
+  [90m32 |[0m     key: [32m"data"[0m,
+  [90m33 |[0m     title: [32m"البيانات"[0m,
+
+Ecmascript file had an error
+
+Import traces:
+  Client Component Browser:
+    ./src/layouts/DashboardLayout.tsx [Client Component Browser]
+    ./src/components/statistics/StatisticsView.tsx [Client Component Browser]
+    ./src/components/statistics/StatisticsView.tsx [Server Component]
+    ./src/app/statistics/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/layouts/DashboardLayout.tsx [Client Component SSR]
+    ./src/components/statistics/StatisticsView.tsx [Client Component SSR]
+    ./src/components/statistics/StatisticsView.tsx [Server Component]
+    ./src/app/statistics/page.tsx [Server Component]
+
+
+⨯ ./src/layouts/DashboardLayout.tsx:30:14
+the name `sidebarGroups` is defined multiple times
+  [90m28 |[0m };
+  [90m29 |[0m
+[31m[1m>[0m [90m30 |[0m [36mexport[0m [36mconst[0m sidebarGroups: [33mSidebarGroup[0m[] = [
+  [90m   |[0m              [31m[1m^^^^^^^^^^^^^[0m
+  [90m31 |[0m   {
+  [90m32 |[0m     key: [32m"data"[0m,
+  [90m33 |[0m     title: [32m"البيانات"[0m,
+
+Ecmascript file had an error
+
+Import traces:
+  Client Component Browser:
+    ./src/layouts/DashboardLayout.tsx [Client Component Browser]
+    ./src/components/statistics/StatisticsView.tsx [Client Component Browser]
+    ./src/components/statistics/StatisticsView.tsx [Server Component]
+    ./src/app/statistics/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/layouts/DashboardLayout.tsx [Client Component SSR]
+    ./src/components/statistics/StatisticsView.tsx [Client Component SSR]
+    ./src/components/statistics/StatisticsView.tsx [Server Component]
+    ./src/app/statistics/page.tsx [Server Component]
+
+
+⨯ ./src/layouts/DashboardLayout.tsx:30:14
+the name `sidebarGroups` is defined multiple times
+  [90m28 |[0m };
+  [90m29 |[0m
+[31m[1m>[0m [90m30 |[0m [36mexport[0m [36mconst[0m sidebarGroups: [33mSidebarGroup[0m[] = [
+  [90m   |[0m              [31m[1m^^^^^^^^^^^^^[0m
+  [90m31 |[0m   {
+  [90m32 |[0m     key: [32m"data"[0m,
+  [90m33 |[0m     title: [32m"البيانات"[0m,
+
+Ecmascript file had an error
+
+Import traces:
+  Client Component Browser:
+    ./src/layouts/DashboardLayout.tsx [Client Component Browser]
+    ./src/components/statistics/StatisticsView.tsx [Client Component Browser]
+    ./src/components/statistics/StatisticsView.tsx [Server Component]
+    ./src/app/statistics/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/layouts/DashboardLayout.tsx [Client Component SSR]
+    ./src/components/statistics/StatisticsView.tsx [Client Component SSR]
+    ./src/components/statistics/StatisticsView.tsx [Server Component]
+    ./src/app/statistics/page.tsx [Server Component]
+
+
+⨯ ./src/layouts/DashboardLayout.tsx:30:14
+the name `sidebarGroups` is defined multiple times
+  [90m28 |[0m };
+  [90m29 |[0m
+[31m[1m>[0m [90m30 |[0m [36mexport[0m [36mconst[0m sidebarGroups: [33mSidebarGroup[0m[] = [
+  [90m   |[0m              [31m[1m^^^^^^^^^^^^^[0m
+  [90m31 |[0m   {
+  [90m32 |[0m     key: [32m"data"[0m,
+  [90m33 |[0m     title: [32m"البيانات"[0m,
+
+Ecmascript file had an error
+
+Import traces:
+  Client Component Browser:
+    ./src/layouts/DashboardLayout.tsx [Client Component Browser]
+    ./src/components/statistics/StatisticsView.tsx [Client Component Browser]
+    ./src/components/statistics/StatisticsView.tsx [Server Component]
+    ./src/app/statistics/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/layouts/DashboardLayout.tsx [Client Component SSR]
+    ./src/components/statistics/StatisticsView.tsx [Client Component SSR]
+    ./src/components/statistics/StatisticsView.tsx [Server Component]
+    ./src/app/statistics/page.tsx [Server Component]
+
+
+⨯ ./src/layouts/DashboardLayout.tsx:30:14
+the name `sidebarGroups` is defined multiple times
+  [90m28 |[0m };
+  [90m29 |[0m
+[31m[1m>[0m [90m30 |[0m [36mexport[0m [36mconst[0m sidebarGroups: [33mSidebarGroup[0m[] = [
+  [90m   |[0m              [31m[1m^^^^^^^^^^^^^[0m
+  [90m31 |[0m   {
+  [90m32 |[0m     key: [32m"data"[0m,
+  [90m33 |[0m     title: [32m"البيانات"[0m,
+
+Ecmascript file had an error
+
+Import traces:
+  Client Component Browser:
+    ./src/layouts/DashboardLayout.tsx [Client Component Browser]
+    ./src/components/statistics/StatisticsView.tsx [Client Component Browser]
+    ./src/components/statistics/StatisticsView.tsx [Server Component]
+    ./src/app/statistics/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/layouts/DashboardLayout.tsx [Client Component SSR]
+    ./src/components/statistics/StatisticsView.tsx [Client Component SSR]
+    ./src/components/statistics/StatisticsView.tsx [Server Component]
+    ./src/app/statistics/page.tsx [Server Component]
+
+
+[browser] Uncaught Error: ./src/layouts/DashboardLayout.tsx:30:14
+the name `sidebarGroups` is defined multiple times
+  28 | };
+  29 |
+> 30 | export const sidebarGroups: SidebarGroup[] = [
+     |              ^^^^^^^^^^^^^
+  31 |   {
+  32 |     key: "data",
+  33 |     title: "البيانات",
+
+Ecmascript file had an error
+
+Import trace:
+  Server Component:
+    ./src/layouts/DashboardLayout.tsx
+    ./src/components/attendance/AttendanceSettingsView.tsx
+    ./src/app/attendance-settings/page.tsx
+
+
+    at <unknown> (Error: ./src/layouts/DashboardLayout.tsx:30:14)
+    at <unknown> (Error: (./src/layouts/DashboardLayout.tsx:30:14)
