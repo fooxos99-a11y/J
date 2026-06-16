@@ -12,6 +12,7 @@ import type { AttendanceSettings, EmployeeRequest, EmployeeRequestType, Permissi
 const typeLabels: Record<EmployeeRequestType, string> = {
   leave: "إجازة",
   permission: "استئذان",
+  overtime: "طلب وقت إضافي",
   financial: "طلب مالي",
   general: "طلب عام",
 };
@@ -22,10 +23,22 @@ const statusLabels = {
   rejected: "مرفوض",
 };
 
-function formatPermissionTime(request: EmployeeRequest) {
-  if (request.request_type !== "permission") return "-";
-  if (!request.permission_start_time || !request.permission_end_time) return "-";
-  return `${request.permission_start_time} - ${request.permission_end_time}`;
+function formatRequestTime(request: EmployeeRequest) {
+  if (request.request_type === "permission" && request.permission_start_time && request.permission_end_time) {
+    return `${request.permission_start_time} - ${request.permission_end_time}`;
+  }
+  if (request.request_type === "overtime" && request.overtime_start_time && request.overtime_end_time) {
+    return `${request.overtime_start_time} - ${request.overtime_end_time}`;
+  }
+  return "-";
+}
+
+function formatRequestDate(request: EmployeeRequest) {
+  return request.overtime_date ?? request.start_date ?? "-";
+}
+
+function formatRequestMinutes(request: EmployeeRequest) {
+  return request.overtime_minutes ?? request.permission_minutes ?? "-";
 }
 
 export function EmployeeRequestsView() {
@@ -93,10 +106,9 @@ export function EmployeeRequestsView() {
             { key: "request_type", header: "النوع", render: (row) => typeLabels[row.request_type] },
             { key: "title", header: "العنوان" },
             { key: "details", header: "التفاصيل" },
-            { key: "start_date", header: "من", render: (row) => row.start_date ?? "-" },
-            { key: "end_date", header: "إلى", render: (row) => row.end_date ?? "-" },
-            { key: "permission_time", header: "وقت الاستئذان", render: formatPermissionTime },
-            { key: "permission_minutes", header: "الدقائق", render: (row) => row.permission_minutes ?? "-" },
+            { key: "start_date", header: "التاريخ", render: formatRequestDate },
+            { key: "permission_time", header: "الوقت", render: formatRequestTime },
+            { key: "permission_minutes", header: "الدقائق", render: formatRequestMinutes },
             { key: "permission_balance", header: "الرصيد", render: (row) => getPermissionWarning(row) || "-" },
             { key: "status", header: "الحالة", render: (row) => statusLabels[row.status] },
             {

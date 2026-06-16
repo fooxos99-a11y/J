@@ -1,10 +1,11 @@
-import type { AttendanceEntry, AttendanceSettings, Employee, PermissionRequest, WorkPeriod } from "@/types/attendance";
+import type { AttendanceEntry, AttendanceSettings, Employee, EmployeeRequest, PermissionRequest, WorkPeriod } from "@/types/attendance";
 import { getMinutesBetween, getSaudiDayIndex } from "@/utils/attendance";
 
 type ReportInput = {
   employees: Employee[];
   entries: AttendanceEntry[];
   permissions: PermissionRequest[];
+  overtimeRequests: EmployeeRequest[];
   periods: WorkPeriod[];
   settings: AttendanceSettings;
   startDate: string;
@@ -35,18 +36,15 @@ function getOfficialMinutes(period: WorkPeriod | null) {
   return getMinutesBetween(`2026-01-01T${period.start_time}+03:00`, `2026-01-01T${period.end_time}+03:00`);
 }
 
+function getEmployeeOfficialMinutes(employee: Employee, periods: WorkPeriod[]) {
+  const period = periods.find((item) => item.is_active && item.name === employee.work_template_name) ?? null;
+  return getOfficialMinutes(period);
+}
+
 function getActualLateMinutes(entry: AttendanceEntry, period: WorkPeriod | null) {
   if (!period) return 0;
   const expected = new Date(`${entry.work_date}T${period.start_time}+03:00`);
   return Math.max(0, Math.floor((new Date(entry.check_in_at).getTime() - expected.getTime()) / 60000));
-}
-
-function getOvertimeMinutes(entry: AttendanceEntry, period: WorkPeriod | null, settings: AttendanceSettings) {
-  if (!settings.overtime_enabled || !entry.check_out_at || !period) return 0;
-  const periodEnd = new Date(`${entry.work_date}T${period.end_time}+03:00`);
-  const checkOut = new Date(entry.check_out_at);
-  const minutes = Math.max(0, Math.floor((checkOut.getTime() - periodEnd.getTime()) / 60000));
-  return Math.min(minutes, Math.max(0, settings.overtime_daily_limit_minutes || 0));
 }
 
 function getPermissionMinutes(entry: AttendanceEntry, period: WorkPeriod | null, permissions: PermissionRequest[]) {
@@ -81,6 +79,12 @@ function getMinuteRate(employee: Employee | undefined, officialMinutes: number) 
   return employee.monthly_salary / 30 / officialMinutes;
 }
 
+function getSalaryMultiplier(rate: AttendanceSettings["overtime_salary_rate"]) {
+  if (rate === "half") return 0.5;
+  if (rate === "quarter") return 0.25;
+  return 1;
+}
+
 function money(value: number) {
   return value ? value.toFixed(2) : "0";
 }
@@ -94,17 +98,14 @@ function table(headers: string[], rows: Array<Array<string | number>>) {
   `;
 }
 
-export function exportAttendanceSalaryReport({ employees, entries, permissions, periods, settings, startDate, endDate }: ReportInput) {
+export function exportAttendanceSalaryReport({ employees, entries, permissions, overtimeRequests, periods, settings, startDate, endDate }: ReportInput) {
   const periodDays = getInclusiveDays(startDate, endDate);
   const rows = employees.map((employee) => {
     const employeeEntries = entries.filter((entry) => entry.employee_id === employee.id);
     let lateAfterGrace = 0;
     let deductibleLate = 0;
     let deductionAmount = 0;
-    let overtimeMinutes = 0;
-    let overtimeUsedForLate = 0;
-    let approvedOvertimeMinutes = 0;
-    let pendingOvertimeMinutes = 0;
+    let officialMinutesForSalary = getEmployeeOfficialMinutes(employee, periods);
 
     employeeEntries.forEach((entry) => {
       const period = getWorkPeriod(entry, employee, periods);
@@ -114,26 +115,23 @@ export function exportAttendanceSalaryReport({ employees, entries, permissions, 
       const officialMinutes = getOfficialMinutes(period);
       const countedLate = getActualLateMinutes(entry, period) > settings.grace_minutes ? getActualLateMinutes(entry, period) : 0;
       const permissionsForLate = Math.min(countedLate, getPermissionMinutes(entry, period, permissions));
-      const entryOvertime = getOvertimeMinutes(entry, period, settings);
-      const overtimeForLate = settings.overtime_compensates_late ? Math.min(Math.max(0, countedLate - permissionsForLate), entryOvertime) : 0;
-      const netOvertime = Math.max(0, entryOvertime - overtimeForLate);
-      const deductedMinutes = Math.max(0, countedLate - permissionsForLate - overtimeForLate);
+      const deductedMinutes = Math.max(0, countedLate - permissionsForLate);
 
       lateAfterGrace += countedLate;
       deductibleLate += deductedMinutes;
       deductionAmount += deductedMinutes * getMinuteRate(employee, officialMinutes);
-      overtimeMinutes += entryOvertime;
-      overtimeUsedForLate += overtimeForLate;
-      if (settings.overtime_requires_approval) {
-        pendingOvertimeMinutes += netOvertime;
-      } else {
-        approvedOvertimeMinutes += netOvertime;
-      }
+      officialMinutesForSalary = officialMinutes || officialMinutesForSalary;
     });
 
     const approvedPermissionMinutes = permissions
       .filter((permission) => permission.employee_id === employee.id)
       .reduce((total, permission) => total + permission.minutes, 0);
+    const approvedOvertimeMinutes = overtimeRequests
+      .filter((request) => request.employee_id === employee.id && request.status === "approved")
+      .reduce((total, request) => total + (request.overtime_minutes ?? 0), 0);
+    const overtimeAmount = settings.overtime_salary_enabled
+      ? approvedOvertimeMinutes * getMinuteRate(employee, officialMinutesForSalary) * getSalaryMultiplier(settings.overtime_salary_rate)
+      : 0;
 
     return [
       employee.name,
@@ -141,10 +139,8 @@ export function exportAttendanceSalaryReport({ employees, entries, permissions, 
       lateAfterGrace,
       approvedPermissionMinutes,
       getPermissionOverLimit(employee.id, permissions, settings.monthly_permission_limit),
-      overtimeMinutes,
-      overtimeUsedForLate,
       approvedOvertimeMinutes,
-      pendingOvertimeMinutes,
+      settings.overtime_salary_enabled ? money(overtimeAmount) : "-",
       deductibleLate,
       money(deductionAmount),
     ];
@@ -164,7 +160,7 @@ export function exportAttendanceSalaryReport({ employees, entries, permissions, 
       </head>
       <body>
         <h1>تقرير الحضور والغياب</h1>
-        ${table(["الموظف", "عدد الأيام", "دقائق التأخير", "دقائق الاستئذان", "استئذان خارج الرصيد", "الإضافي المحتسب", "إضافي عوض التأخير", "الإضافي المعتمد", "إضافي بانتظار الاعتماد", "دقائق الخصم", "قيمة الاستقطاع"], rows)}
+        ${table(["الموظف", "عدد الأيام", "دقائق التأخير", "دقائق الاستئذان", "استئذان خارج الرصيد", "الوقت الإضافي المعتمد", "مبلغ الوقت الإضافي", "دقائق الخصم", "قيمة الاستقطاع"], rows)}
       </body>
     </html>
   `;

@@ -9,7 +9,9 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
 import { TextAction } from "@/components/ui/TextAction";
+import { DisciplinaryActionModal } from "@/components/employees/DisciplinaryActionModal";
 import { sidebarGroups } from "@/constants/navigation";
+import { useCurrentEmployeeState } from "@/hooks/useCurrentEmployee";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { attendanceService } from "@/services/attendance.service";
 import type { Employee, WorkPeriod } from "@/types/attendance";
@@ -38,9 +40,11 @@ const permissionSections = sidebarGroups.map((group) => ({ label: group.title, v
 const allSections = permissionSections.flatMap((section) => [section.value, ...section.items.map((item) => item.href)]);
 
 export function EmployeesManagementView() {
+  const { employee: currentEmployee } = useCurrentEmployeeState();
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [periods, setPeriods] = useState<WorkPeriod[]>([]);
   const [employee, setEmployee] = useState<Partial<Employee>>(emptyEmployee);
+  const [disciplinaryEmployee, setDisciplinaryEmployee] = useState<Employee | null>(null);
   const [managerTitleType, setManagerTitleType] = useState<"executive" | "other">("executive");
   const [customManagerTitle, setCustomManagerTitle] = useState("");
   const [message, setMessage] = useState("");
@@ -265,6 +269,7 @@ export function EmployeesManagementView() {
                 {item.manager_id ? <span className="text-zinc-500"> - المدير: {employees.find((manager) => manager.id === item.manager_id)?.name ?? "-"}</span> : null}
               </div>
               <div className="flex gap-3">
+                <TextAction onClick={() => setDisciplinaryEmployee(item)}>إجراء</TextAction>
                 <TextAction onClick={() => {
                   setEmployee(item);
                   setManagerTitleType(item.manager_title && item.manager_title !== "مدير تنفيذي" ? "other" : "executive");
@@ -281,6 +286,15 @@ export function EmployeesManagementView() {
         allowedSections={employee.allowed_sections ?? []}
         onClose={() => setPermissionSection(null)}
         onChange={(allowedSections) => setEmployee({ ...employee, allowed_sections: allowedSections })}
+      />
+      <DisciplinaryActionModal
+        employee={disciplinaryEmployee}
+        issuedByEmployeeId={currentEmployee?.id}
+        onClose={() => setDisciplinaryEmployee(null)}
+        onSaved={() => {
+          setMessageTone("success");
+          setMessage("تم حفظ الإجراء الإداري");
+        }}
       />
     </DashboardLayout>
   );

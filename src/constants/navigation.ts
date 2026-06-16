@@ -25,6 +25,22 @@ export const sidebarGroups: SidebarGroup[] = [
     ],
   },
   {
+    key: "customers",
+    title: "العملاء",
+    items: [
+      { label: "بيانات العملاء", href: paths.customers },
+      { label: "الإرسال عبر الواتس", href: paths.customerWhatsapp },
+      { label: "الإرسال عبر الرسالة النصية", href: paths.customerSms },
+    ],
+  },
+  {
+    key: "projects",
+    title: "المشاريع",
+    items: [
+      { label: "المشاريع", href: paths.projects },
+    ],
+  },
+  {
     key: "accounting",
     title: "المحاسبة",
     items: [

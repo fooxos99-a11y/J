@@ -30,6 +30,10 @@ export type AttendanceSettings = {
   overtime_daily_limit_minutes: number;
   overtime_compensates_late: boolean;
   overtime_requires_approval: boolean;
+  overtime_min_minutes: number;
+  overtime_max_minutes: number;
+  overtime_salary_enabled: boolean;
+  overtime_salary_rate: "full" | "half" | "quarter";
   check_in_latitude: number | null;
   check_in_longitude: number | null;
   check_in_radius_meters: number;
@@ -75,7 +79,7 @@ export type PermissionRequest = {
   created_at: string;
 };
 
-export type EmployeeRequestType = "leave" | "permission" | "financial" | "general";
+export type EmployeeRequestType = "leave" | "permission" | "overtime" | "financial" | "general";
 export type EmployeeRequestStatus = "pending" | "approved" | "rejected";
 
 export type EmployeeRequest = {
@@ -89,6 +93,10 @@ export type EmployeeRequest = {
   permission_start_time: string | null;
   permission_end_time: string | null;
   permission_minutes: number | null;
+  overtime_date: string | null;
+  overtime_start_time: string | null;
+  overtime_end_time: string | null;
+  overtime_minutes: number | null;
   status: EmployeeRequestStatus;
   created_at: string;
   employee_name?: string;

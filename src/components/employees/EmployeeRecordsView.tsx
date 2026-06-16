@@ -14,14 +14,17 @@ import { Tabs } from "@/components/ui/Tabs";
 import { usePagination } from "@/hooks/usePagination";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { attendanceService } from "@/services/attendance.service";
+import { disciplinaryService } from "@/services/disciplinary.service";
 import { transactionsService } from "@/services/transactions.service";
 import type { AttendanceEntry, AttendanceSettings, Employee, EmployeeRequest, EmployeeTransaction, PermissionRequest, WorkPeriod } from "@/types/attendance";
+import type { EmployeeDisciplinaryAction } from "@/types/disciplinary";
 import { formatHours } from "@/utils/attendance";
 import { exportAttendanceSalaryReport } from "@/utils/attendanceSalaryReport";
 
 const requestTypeLabels = {
   leave: "إجازة",
   permission: "استئذان",
+  overtime: "طلب وقت إضافي",
   financial: "طلب مالي",
   general: "طلب عام",
 };
@@ -44,6 +47,20 @@ const attendanceStatusLabels = {
 const transactionStatusLabels = {
   pending: "قيد التنفيذ",
   done: "منجزة",
+};
+
+const disciplinaryActionTypeLabels = {
+  warning: "إنذار",
+  questioning: "مساءلة",
+  notice: "لفت نظر",
+  deduction: "خصم",
+};
+
+const disciplinaryStatusLabels = {
+  open: "مفتوح",
+  responded: "تم الرد",
+  closed: "مغلق",
+  cancelled: "ملغي",
 };
 
 const allEmployeesValue = "all";
@@ -85,6 +102,7 @@ export function EmployeeRecordsView() {
   const [endDate, setEndDate] = useState("");
   const [assignedToEmployee, setAssignedToEmployee] = useState<EmployeeTransaction[]>([]);
   const [assignedByEmployee, setAssignedByEmployee] = useState<EmployeeTransaction[]>([]);
+  const [disciplinaryActions, setDisciplinaryActions] = useState<EmployeeDisciplinaryAction[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
 
@@ -102,6 +120,7 @@ export function EmployeeRecordsView() {
   );
   const filteredLeaveRequests = useMemo(() => filteredRequests.filter((item) => item.request_type === "leave"), [filteredRequests]);
   const filteredPermissionRequests = useMemo(() => filteredRequests.filter((item) => item.request_type === "permission"), [filteredRequests]);
+  const filteredOvertimeRequests = useMemo(() => filteredRequests.filter((item) => item.request_type === "overtime"), [filteredRequests]);
   const transactionRows = useMemo(
     () => [...assignedToEmployee, ...assignedByEmployee].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()),
     [assignedByEmployee, assignedToEmployee],
@@ -126,7 +145,7 @@ export function EmployeeRecordsView() {
       const selectedEmployees = selectedEmployeeId === allEmployeesValue ? employees : employees.filter((employee) => employee.id === selectedEmployeeId);
       const selectedIds = selectedEmployees.map((employee) => employee.id);
       const employeeNameMap = new Map(employees.map((employee) => [employee.id, employee.name]));
-      const [nextEntries, nextRequests, nextPermissions, nextPeriods, nextSettings, nextAssignedToEmployee, nextAssignedByEmployee] = await Promise.all([
+      const [nextEntries, nextRequests, nextPermissions, nextPeriods, nextSettings, nextAssignedToEmployee, nextAssignedByEmployee, nextDisciplinaryActions] = await Promise.all([
         selectedEmployeeId === allEmployeesValue ? attendanceService.getEntriesForEmployees(selectedIds) : attendanceService.getAllEntries(selectedEmployeeId),
         selectedEmployeeId === allEmployeesValue ? attendanceService.getAllEmployeeRequests() : attendanceService.getEmployeeRequests(selectedEmployeeId),
         attendanceService.getPermissionRequestsForEmployees(selectedIds),
@@ -134,6 +153,7 @@ export function EmployeeRecordsView() {
         attendanceService.getSettings(),
         selectedEmployeeId === allEmployeesValue ? Promise.resolve([]) : transactionsService.getAssignedToMe(selectedEmployeeId),
         selectedEmployeeId === allEmployeesValue ? Promise.resolve([]) : transactionsService.getAssignedByMe(selectedEmployeeId),
+        selectedEmployeeId === allEmployeesValue ? disciplinaryService.getForEmployees(selectedIds) : disciplinaryService.getForEmployee(selectedEmployeeId),
       ]);
 
       setEntries(nextEntries.map((entry) => ({ ...entry, employee_name: employeeNameMap.get(entry.employee_id) ?? "-" })));
@@ -143,6 +163,7 @@ export function EmployeeRecordsView() {
       setSettings(nextSettings);
       setAssignedToEmployee(nextAssignedToEmployee);
       setAssignedByEmployee(nextAssignedByEmployee);
+      setDisciplinaryActions(nextDisciplinaryActions.map((action) => ({ ...action, employee_name: employeeNameMap.get(action.employee_id) ?? "-" })));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "تعذر تحميل سجل الموظف");
     } finally {
@@ -179,12 +200,13 @@ export function EmployeeRecordsView() {
       employees: reportEmployees,
       entries: filteredEntries,
       permissions: approvedPermissionRequests.filter((permission) => (!startDate || permission.permission_date >= startDate) && (!endDate || permission.permission_date <= endDate)),
+      overtimeRequests: filteredOvertimeRequests,
       periods,
       settings,
       startDate,
       endDate,
     });
-  }, [approvedPermissionRequests, employees, endDate, filteredEntries, periods, selectedEmployeeId, settings, startDate]);
+  }, [approvedPermissionRequests, employees, endDate, filteredEntries, filteredOvertimeRequests, periods, selectedEmployeeId, settings, startDate]);
 
   const attendanceColumns: Column<AttendanceRecord>[] = [
     ...(selectedEmployeeId === allEmployeesValue ? [{ key: "employee_name", header: "الموظف" }] : []),
@@ -199,7 +221,7 @@ export function EmployeeRecordsView() {
   const attendanceTable = (
     <div className="grid gap-4">
       <div className="flex justify-end">
-        <Button variant="secondary" onClick={exportReport} disabled={!filteredEntries.length || !settings || hasInvalidDateRange}>تصدير تقرير الحضور والغياب</Button>
+        <Button variant="secondary" onClick={exportReport} disabled={(!filteredEntries.length && !filteredOvertimeRequests.length) || !settings || hasInvalidDateRange}>تصدير تقرير الحضور والغياب</Button>
       </div>
       <RecordsTable data={hasInvalidDateRange ? [] : filteredEntries} columns={attendanceColumns} />
     </div>
@@ -230,6 +252,20 @@ export function EmployeeRecordsView() {
 
   const requestsTable = (data: EmployeeRequest[]) => (
     <RecordsTable<EmployeeRequest> data={data} columns={requestColumns(selectedEmployeeId === allEmployeesValue)} />
+  );
+
+  const disciplinaryTable = (
+    <RecordsTable<EmployeeDisciplinaryAction>
+      data={hasInvalidDateRange ? [] : disciplinaryActions.filter((action) => (!startDate || action.action_date >= startDate) && (!endDate || action.action_date <= endDate))}
+      columns={[
+        ...(selectedEmployeeId === allEmployeesValue ? [{ key: "employee_name", header: "الموظف" }] : []),
+        { key: "action_type", header: "النوع", render: (row) => disciplinaryActionTypeLabels[row.action_type] },
+        { key: "title", header: "العنوان" },
+        { key: "details", header: "التفاصيل" },
+        { key: "action_date", header: "التاريخ", render: (row) => formatDate(row.action_date) },
+        { key: "status", header: "الحالة", render: (row) => <Badge tone={row.status === "closed" ? "green" : row.status === "cancelled" ? "red" : "yellow"}>{disciplinaryStatusLabels[row.status]}</Badge> },
+      ]}
+    />
   );
 
   return (
@@ -268,7 +304,8 @@ export function EmployeeRecordsView() {
               { label: "سجل الطلبات", value: "requests", content: requestsTable(hasInvalidDateRange ? [] : filteredRequests) },
               { label: "سجل الإجازات", value: "leaves", content: requestsTable(hasInvalidDateRange ? [] : filteredLeaveRequests) },
               { label: "سجل الإذونات", value: "permissions", content: requestsTable(hasInvalidDateRange ? [] : filteredPermissionRequests) },
-              { label: "سجل الإنذارات", value: "warnings", content: <div className="rounded-2xl border border-zinc-200 bg-white p-6 text-center text-sm text-zinc-500">لا توجد إنذارات مسجلة.</div> },
+              { label: "سجل الوقت الإضافي", value: "overtime", content: requestsTable(hasInvalidDateRange ? [] : filteredOvertimeRequests) },
+              { label: "سجل الإنذارات", value: "warnings", content: disciplinaryTable },
             ]}
           />
         )}

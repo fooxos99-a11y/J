@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card, CardTitle } from "@/components/ui/Card";
@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/Select";
 import { Spinner } from "@/components/ui/Spinner";
 import { Table } from "@/components/ui/Table";
 import { Textarea } from "@/components/ui/Textarea";
+import { TimeField } from "@/components/ui/TimeField";
 import { FinanceRequestForm } from "@/components/finance/FinanceRequestForm";
 import { FinanceStatusBadge } from "@/components/finance/FinanceStatusBadge";
 import { financePriorityLabels, financeRequestTypeLabels } from "@/constants/finance";
@@ -16,10 +17,10 @@ import { useCurrentEmployeeState } from "@/hooks/useCurrentEmployee";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { attendanceService } from "@/services/attendance.service";
 import { financeService } from "@/services/finance.service";
-import type { EmployeeRequest, EmployeeRequestType } from "@/types/attendance";
+import type { AttendanceSettings, EmployeeRequest, EmployeeRequestType } from "@/types/attendance";
 import type { FinanceRequest } from "@/types/finance";
 
-const requestTypes: Array<{ label: string; value: EmployeeRequestType }> = [
+const baseRequestTypes: Array<{ label: string; value: EmployeeRequestType }> = [
   { label: "إجازة", value: "leave" },
   { label: "استئذان", value: "permission" },
   { label: "طلب مالي", value: "financial" },
@@ -29,6 +30,7 @@ const requestTypes: Array<{ label: string; value: EmployeeRequestType }> = [
 const typeLabels: Record<EmployeeRequestType, string> = {
   leave: "إجازة",
   permission: "استئذان",
+  overtime: "طلب وقت إضافي",
   financial: "طلب مالي",
   general: "طلب عام",
 };
@@ -39,11 +41,22 @@ const statusLabels = {
   rejected: "مرفوض",
 };
 
+function timeToMinutes(value: string) {
+  const [hours, minutes] = value.split(":").map(Number);
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return 0;
+  return hours * 60 + minutes;
+}
+
+function getMinutesBetweenTimes(start: string, end: string) {
+  return Math.max(0, timeToMinutes(end) - timeToMinutes(start));
+}
+
 export function RequestsView() {
   const { employee, loading: loadingEmployee } = useCurrentEmployeeState();
   const employeeId = employee?.id ?? "";
   const [requests, setRequests] = useState<EmployeeRequest[]>([]);
   const [financeRequests, setFinanceRequests] = useState<FinanceRequest[]>([]);
+  const [settings, setSettings] = useState<AttendanceSettings | null>(null);
   const [loadingRequests, setLoadingRequests] = useState(true);
   const [requestType, setRequestType] = useState<EmployeeRequestType>("leave");
   const [title, setTitle] = useState("");
@@ -53,10 +66,22 @@ export function RequestsView() {
   const [permissionStartTime, setPermissionStartTime] = useState("");
   const [permissionEndTime, setPermissionEndTime] = useState("");
   const [permissionMinutes, setPermissionMinutes] = useState(30);
+  const [overtimeDate, setOvertimeDate] = useState("");
+  const [overtimeStartTime, setOvertimeStartTime] = useState("17:00");
+  const [overtimeEndTime, setOvertimeEndTime] = useState("18:00");
   const [message, setMessage] = useState("");
   const [messageTone, setMessageTone] = useState<"success" | "error">("success");
+
   const needsDates = requestType === "leave" || requestType === "permission";
   const isFinanceRequest = requestType === "financial";
+  const isOvertimeRequest = requestType === "overtime";
+  const overtimeMinutes = getMinutesBetweenTimes(overtimeStartTime, overtimeEndTime);
+  const requestTypes = useMemo(
+    () => settings?.overtime_enabled
+      ? [...baseRequestTypes.slice(0, 2), { label: "طلب وقت إضافي", value: "overtime" as const }, ...baseRequestTypes.slice(2)]
+      : baseRequestTypes,
+    [settings?.overtime_enabled],
+  );
 
   const loadRequests = useCallback(async () => {
     if (loadingEmployee) return;
@@ -69,19 +94,22 @@ export function RequestsView() {
     }
 
     try {
-      const [nextRequests, nextFinanceRequests] = await Promise.all([
+      const [nextRequests, nextFinanceRequests, nextSettings] = await Promise.all([
         attendanceService.getEmployeeRequests(employeeId),
         financeService.getMyRequests(employeeId),
+        attendanceService.getSettings(),
       ]);
       setRequests(nextRequests);
       setFinanceRequests(nextFinanceRequests);
+      setSettings(nextSettings);
+      if (!nextSettings.overtime_enabled && requestType === "overtime") setRequestType("leave");
     } catch (error) {
       setMessageTone("error");
       setMessage(error instanceof Error ? error.message : "تعذر تحميل الطلبات");
     } finally {
       setLoadingRequests(false);
     }
-  }, [employeeId, loadingEmployee]);
+  }, [employeeId, loadingEmployee, requestType]);
 
   async function submitRequest() {
     if (!employeeId) {
@@ -110,6 +138,16 @@ export function RequestsView() {
       setMessage("وقت بداية ونهاية الاستئذان مطلوبان وبترتيب صحيح");
       return;
     }
+    if (isOvertimeRequest && (!settings?.overtime_enabled || !overtimeDate || !overtimeStartTime || !overtimeEndTime || overtimeEndTime <= overtimeStartTime)) {
+      setMessageTone("error");
+      setMessage("وقت بداية ونهاية الوقت الإضافي مطلوبان وبترتيب صحيح");
+      return;
+    }
+    if (isOvertimeRequest && settings && (overtimeMinutes < settings.overtime_min_minutes || overtimeMinutes > settings.overtime_max_minutes)) {
+      setMessageTone("error");
+      setMessage(`مدة الوقت الإضافي يجب أن تكون بين ${settings.overtime_min_minutes} و ${settings.overtime_max_minutes} دقيقة`);
+      return;
+    }
 
     try {
       await attendanceService.saveEmployeeRequest({
@@ -122,6 +160,10 @@ export function RequestsView() {
         permission_start_time: requestType === "permission" ? permissionStartTime : null,
         permission_end_time: requestType === "permission" ? permissionEndTime : null,
         permission_minutes: requestType === "permission" ? permissionMinutes : null,
+        overtime_date: isOvertimeRequest ? overtimeDate : null,
+        overtime_start_time: isOvertimeRequest ? overtimeStartTime : null,
+        overtime_end_time: isOvertimeRequest ? overtimeEndTime : null,
+        overtime_minutes: isOvertimeRequest ? overtimeMinutes : null,
         status: "pending",
       });
       setTitle("");
@@ -131,6 +173,9 @@ export function RequestsView() {
       setPermissionStartTime("");
       setPermissionEndTime("");
       setPermissionMinutes(30);
+      setOvertimeDate("");
+      setOvertimeStartTime("17:00");
+      setOvertimeEndTime("18:00");
       setMessageTone("success");
       setMessage("تم إرسال الطلب");
       await loadRequests();
@@ -205,6 +250,20 @@ export function RequestsView() {
                     </div>
                   ) : null}
 
+                  {isOvertimeRequest ? (
+                    <div className="grid gap-3 md:grid-cols-3">
+                      <Field label="التاريخ">
+                        <Input type="date" value={overtimeDate} onChange={(event) => setOvertimeDate(event.target.value)} />
+                      </Field>
+                      <Field label="من">
+                        <TimeField value={overtimeStartTime} onChange={setOvertimeStartTime} />
+                      </Field>
+                      <Field label="إلى">
+                        <TimeField value={overtimeEndTime} onChange={setOvertimeEndTime} />
+                      </Field>
+                    </div>
+                  ) : null}
+
                   <Field label="تفاصيل الطلب">
                     <Textarea value={details} onChange={(event) => setDetails(event.target.value)} />
                   </Field>
@@ -228,8 +287,8 @@ export function RequestsView() {
                   columns={[
                     { key: "request_type", header: "النوع", render: (row) => typeLabels[row.request_type] },
                     { key: "title", header: "العنوان" },
-                    { key: "start_date", header: "من", render: (row) => row.start_date ?? "-" },
-                    { key: "end_date", header: "إلى", render: (row) => row.end_date ?? "-" },
+                    { key: "start_date", header: "من", render: (row) => row.overtime_date ?? row.start_date ?? "-" },
+                    { key: "end_date", header: "إلى", render: (row) => row.overtime_date ?? row.end_date ?? "-" },
                     { key: "status", header: "الحالة", render: (row) => statusLabels[row.status] },
                   ]}
                 />

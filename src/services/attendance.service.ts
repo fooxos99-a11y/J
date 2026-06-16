@@ -25,6 +25,10 @@ const defaultSettings: AttendanceSettings = {
   overtime_daily_limit_minutes: 60,
   overtime_compensates_late: false,
   overtime_requires_approval: false,
+  overtime_min_minutes: 30,
+  overtime_max_minutes: 120,
+  overtime_salary_enabled: false,
+  overtime_salary_rate: "full",
   check_in_latitude: null,
   check_in_longitude: null,
   check_in_radius_meters: 100,
@@ -185,6 +189,10 @@ export const attendanceService = {
         overtime_daily_limit_minutes: values.overtime_daily_limit_minutes,
         overtime_compensates_late: values.overtime_compensates_late,
         overtime_requires_approval: values.overtime_requires_approval,
+        overtime_min_minutes: values.overtime_min_minutes,
+        overtime_max_minutes: values.overtime_max_minutes,
+        overtime_salary_enabled: values.overtime_salary_enabled,
+        overtime_salary_rate: values.overtime_salary_rate,
         check_in_latitude: values.check_in_latitude,
         check_in_longitude: values.check_in_longitude,
         check_in_radius_meters: values.check_in_radius_meters,
@@ -494,6 +502,15 @@ export const attendanceService = {
     }
     if (status === "approved" && request.request_type === "permission" && (!request.permission_minutes || request.permission_minutes <= 0)) {
       throw new Error("Ø¯Ù‚Ø§Ø¦Ù‚ Ø§Ù„Ø§Ø³ØªØ¦Ø°Ø§Ù† ØºÙŠØ± ØµØ­ÙŠØ­Ø©");
+    }
+    if (status === "approved" && request.request_type === "overtime") {
+      const settings = await this.getSettings();
+      if (!settings.overtime_enabled) {
+        throw new Error("Ø§Ù„ÙˆÙ‚Øª Ø§Ù„Ø¥Ø¶Ø§ÙÙŠ ØºÙŠØ± Ù…ÙØ¹Ù„");
+      }
+      if (!request.overtime_minutes || request.overtime_minutes < settings.overtime_min_minutes || request.overtime_minutes > settings.overtime_max_minutes) {
+        throw new Error("Ø¯Ù‚Ø§Ø¦Ù‚ Ø§Ù„ÙˆÙ‚Øª Ø§Ù„Ø¥Ø¶Ø§ÙÙŠ Ø®Ø§Ø±Ø¬ Ø§Ù„Ø­Ø¯ Ø§Ù„Ù…Ø³Ù…ÙˆØ­");
+      }
     }
     if (status === "approved" && request.request_type === "leave" && request.start_date && request.end_date) {
       const settings = await this.getSettings();

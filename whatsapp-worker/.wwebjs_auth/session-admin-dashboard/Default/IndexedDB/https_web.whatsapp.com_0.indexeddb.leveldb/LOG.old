@@ -1,0 +1,31 @@
+2026/06/16-23:37:49.988 8618 Creating DB C:\Users\RAIQ\Documents\Codex\2026-06-11\import-ui-button-input-textarea-select\whatsapp-worker\.wwebjs_auth\session-admin-dashboard\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb since it was missing.
+2026/06/16-23:37:49.997 8618 Reusing MANIFEST C:\Users\RAIQ\Documents\Codex\2026-06-11\import-ui-button-input-textarea-select\whatsapp-worker\.wwebjs_auth\session-admin-dashboard\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/MANIFEST-000001
+2026/06/16-23:37:54.036 8dc Level-0 table #5: started
+2026/06/16-23:37:54.040 8dc Level-0 table #5: 64049 bytes OK
+2026/06/16-23:37:54.041 8dc Delete type=0 #3
+2026/06/16-23:37:54.042 7af8 Manual compaction at level-0 from '\x00\x06\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x07\x00\x00\x00' @ 0 : 0; will stop at (end)
+2026/06/16-23:37:56.116 7154 Level-0 table #7: started
+2026/06/16-23:37:56.121 7154 Level-0 table #7: 4631 bytes OK
+2026/06/16-23:37:56.125 7154 Delete type=0 #4
+2026/06/16-23:37:56.125 7154 Manual compaction at level-0 from '\x00\x0d\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x0e\x00\x00\x00' @ 0 : 0; will stop at (end)
+2026/06/16-23:37:56.125 7154 Manual compaction at level-1 from '\x00\x0d\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x0e\x00\x00\x00' @ 0 : 0; will stop at '\x00\x0d\x00\x00\xc8\x1a\x00u\x00n\x00r\x00e\x00s\x00p\x00o\x00n\x00s\x00i\x00v\x00e\x00n\x00e\x00s\x00s\x00-\x00e\x00v\x00e\x00n\x00t\x00s\x00-\x00v\x002' @ 3237 : 0
+2026/06/16-23:37:56.126 7154 Compacting 1@1 + 1@2 files
+2026/06/16-23:37:56.130 7154 Generated table #8@1: 267 keys, 6606 bytes
+2026/06/16-23:37:56.130 7154 Compacted 1@1 + 1@2 files => 6606 bytes
+2026/06/16-23:37:56.132 7154 compacted to: files[ 0 0 1 0 0 0 0 ]
+2026/06/16-23:37:56.132 7154 Delete type=2 #7
+2026/06/16-23:37:56.133 7af8 Manual compaction at level-1 from '\x00\x0d\x00\x00\xc8\x1a\x00u\x00n\x00r\x00e\x00s\x00p\x00o\x00n\x00s\x00i\x00v\x00e\x00n\x00e\x00s\x00s\x00-\x00e\x00v\x00e\x00n\x00t\x00s\x00-\x00v\x002' @ 3237 : 0 .. '\x00\x0e\x00\x00\x00' @ 0 : 0; will stop at (end)
+2026/06/16-23:37:56.134 7af8 Level-0 table #10: started
+2026/06/16-23:37:56.145 7af8 Level-0 table #10: 3813 bytes OK
+2026/06/16-23:37:56.146 7af8 Delete type=2 #5
+2026/06/16-23:37:56.146 7af8 Delete type=0 #6
+2026/06/16-23:37:56.147 7af8 Manual compaction at level-0 from '\x00\x01\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x02\x00\x00\x00' @ 0 : 0; will stop at (end)
+2026/06/16-23:37:56.147 7af8 Manual compaction at level-1 from '\x00\x01\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x02\x00\x00\x00' @ 0 : 0; will stop at '\x00\x0e\x00\x00\x05' @ 3250 : 1
+2026/06/16-23:37:56.147 7af8 Compacting 1@1 + 1@2 files
+2026/06/16-23:37:56.155 7af8 Generated table #11@1: 39 keys, 823 bytes
+2026/06/16-23:37:56.155 7af8 Compacted 1@1 + 1@2 files => 823 bytes
+2026/06/16-23:37:56.156 7af8 compacted to: files[ 0 0 1 0 0 0 0 ]
+2026/06/16-23:37:56.156 7af8 Delete type=2 #10
+2026/06/16-23:37:56.157 7af8 Manual compaction at level-1 from '\x00\x0e\x00\x00\x05' @ 3250 : 1 .. '\x00\x02\x00\x00\x00' @ 0 : 0; will stop at (end)
+2026/06/16-23:37:56.725 7154 Manual compaction at level-0 from '\x00\x0e\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x0f\x00\x00\x00' @ 0 : 0; will stop at (end)
+2026/06/16-23:37:56.725 7af8 Manual compaction at level-1 from '\x00\x0e\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x0f\x00\x00\x00' @ 0 : 0; will stop at (end)
